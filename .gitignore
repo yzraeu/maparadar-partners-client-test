@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.last-update-cache
+maparadar-*.json
+maparadar-*.csv
