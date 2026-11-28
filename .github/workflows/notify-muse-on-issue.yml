@@ -1,0 +1,35 @@
+name: Notify Muse on new issues
+
+# Sends an email to izzy-astro@muse.ai whenever a new issue is opened.
+# Requires two repository secrets:
+#   NOTIFY_SMTP_USERNAME - Gmail address that sends the mail (yzraeu@gmail.com)
+#   NOTIFY_SMTP_PASSWORD - Gmail app password for that address
+# Copy this file to .github/workflows/notify-muse-on-issue.yml in each repo.
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send email to Muse
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 587
+          secure: false
+          username: ${{ secrets.NOTIFY_SMTP_USERNAME }}
+          password: ${{ secrets.NOTIFY_SMTP_PASSWORD }}
+          subject: "[${{ github.repository }}] New issue #${{ github.event.issue.number }}: ${{ github.event.issue.title }}"
+          to: izzy-astro@muse.ai
+          from: ${{ secrets.NOTIFY_SMTP_USERNAME }}
+          body: |
+            A new issue was opened in ${{ github.repository }}.
+
+            #${{ github.event.issue.number }}: ${{ github.event.issue.title }}
+            Opened by: ${{ github.event.issue.user.login }}
+            URL: ${{ github.event.issue.html_url }}
+
+            ${{ github.event.issue.body }}
